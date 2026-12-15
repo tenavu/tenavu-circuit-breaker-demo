@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mule xmlns="http://www.mulesoft.org/schema/mule/core"
 	xmlns:http="http://www.mulesoft.org/schema/mule/http"
-	xmlns:circuit-breaker="http://www.mulesoft.org/schema/mule/circuit-breaker"
-	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:tenavu-circuit-breaker="http://tenavu.com/schema/mule/tenavu-circuit-breaker"
 	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 		http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
-		http://www.mulesoft.org/schema/mule/circuit-breaker http://www.mulesoft.org/schema/mule/circuit-breaker/current/mule-circuit-breaker.xsd
-		http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+		http://tenavu.com/schema/mule/tenavu-circuit-breaker http://tenavu.com/schema/mule/tenavu-circuit-breaker/current/mule-tenavu-circuit-breaker.xsd">
 
 	<!-- Client entry point. {circuitKey} lets the same flow demonstrate independent circuits: two
 	     different paths (e.g. /orders/checkout and /orders/shipping) never share state. The
@@ -26,7 +24,7 @@
 	</flow>
 
 	<sub-flow name="call-backend-via-circuit-breaker">
-		<circuit-breaker:execute doc:name="Circuit breaker"
+		<tenavu-circuit-breaker:execute doc:name="Circuit breaker"
 			circuitBreakerKey="#[vars.circuitKey]"
 			windowSize="${cb.windowSize}"
 			minimumCalls="${cb.minimumCalls}"
@@ -38,13 +36,13 @@
 			<http:request doc:name="Call simulated backend" config-ref="backend-request-config" path="/backend/orders" method="GET" responseTimeout="1000">
 				<http:headers><![CDATA[#[{ 'X-Demo-Backend-Mode': (attributes.headers['x-demo-backend-mode'] default 'ok') }]]]></http:headers>
 			</http:request>
-		</circuit-breaker:execute>
+		</tenavu-circuit-breaker:execute>
 	</sub-flow>
 
 	<!-- Latency baseline for the CloudHub 2.0 validation (evidence/cloudhub-2/): same client
 	     contract and the exact same backend call as get-orders, but never wrapped in
-	     circuit-breaker:execute. Comparing response times between the two isolates the
-	     overhead the plugin's Object Store reads/writes add per call. -->
+	     tenavu-circuit-breaker:execute. Comparing response times between the two isolates the
+	     overhead the connector's Object Store reads/writes add per call. -->
 	<flow name="get-orders-bypass">
 		<http:listener doc:name="Listener" config-ref="http-listener-config" path="/orders-bypass/{circuitKey}" allowedMethods="GET">
 			<http:response statusCode="#[vars.httpStatus default 200]">
@@ -71,17 +69,10 @@
 			</http:response>
 		</http:listener>
 		<flow-ref doc:name="Stamp replica id" name="stamp-replica-id" />
-		<ee:transform doc:name="Health body">
-			<ee:message>
-				<ee:set-payload><![CDATA[%dw 2.0
-output application/json
----
-{
-	status: "UP",
-	application: p('app.name'),
-	environment: p('mule.env')
-}]]></ee:set-payload>
-			</ee:message>
-		</ee:transform>
+		<set-payload doc:name="Health body" value="#[output application/json --- {
+			status: 'UP',
+			application: p('app.name'),
+			environment: p('mule.env')
+		}]" />
 	</flow>
 </mule>

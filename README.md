@@ -1,20 +1,22 @@
-# mule4-circuit-breaker-demo-app
+# tenavu-circuit-breaker-demo
 
-A Mule 4 application that uses the [mule4-circuit-breaker](https://github.com/brunosouzas/mule4-circuit-breaker) plugin against a simulated backend you can make fail, slow down or recover, so each circuit breaker scenario can be triggered and checked inside a real Mule runtime.
+A Mule 4 application that uses the [tenavu-circuit-breaker](https://github.com/tenavu/tenavu-circuit-breaker) connector against a simulated backend you can make fail, slow down or recover, so each circuit breaker scenario can be triggered and checked inside a real Mule runtime.
+
+(Artifact id remains `mule4-circuit-breaker-demo-app` so CloudHub application names stay stable.)
 
 ## Architecture
 
 ```
-curl → GET /orders/{circuitKey} → circuit-breaker:execute → GET /backend/orders (same app)
+curl → GET /orders/{circuitKey} → tenavu-circuit-breaker:execute → GET /backend/orders (same app)
 ```
 
-`/orders/{circuitKey}` is the client endpoint. It wraps a call to the simulated backend in `<circuit-breaker:execute>`. The backend is a second flow in this same application, controlled per request by the `X-Demo-Backend-Mode` header the client forwards unchanged — there is no server-side state; "the backend recovers" is simply the caller sending a later request with a different header value.
+`/orders/{circuitKey}` is the client endpoint. It wraps a call to the simulated backend in `<tenavu-circuit-breaker:execute>`. The backend is a second flow in this same application, controlled per request by the `X-Demo-Backend-Mode` header the client forwards unchanged — there is no server-side state; "the backend recovers" is simply the caller sending a later request with a different header value.
 
 `global-error-handler` (`src/main/mule/global.xml`) maps what comes back into an HTTP status:
 
 | Error | HTTP status |
 |---|---|
-| `CIRCUIT-BREAKER:OPEN` | 503 |
+| `TENAVU-CIRCUIT-BREAKER:OPEN` | 503 |
 | The backend's business error (`HTTP:BAD_REQUEST`) | 400 |
 | The backend's infrastructure failures (`HTTP:INTERNAL_SERVER_ERROR`, `HTTP:TIMEOUT`, `HTTP:CONNECTIVITY`) | 502 |
 
@@ -23,7 +25,7 @@ curl → GET /orders/{circuitKey} → circuit-breaker:execute → GET /backend/o
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/orders/{circuitKey}` | Client endpoint; `circuitKey` selects which circuit this call belongs to |
-| GET | `/orders-bypass/{circuitKey}` | Same client contract and same backend call as `/orders/{circuitKey}`, but never wrapped in `<circuit-breaker:execute>` — the latency baseline used to measure the Object Store's overhead (see [Limits](#limits)) |
+| GET | `/orders-bypass/{circuitKey}` | Same client contract and same backend call as `/orders/{circuitKey}`, but never wrapped in `<tenavu-circuit-breaker:execute>` — the latency baseline used to measure the Object Store's overhead (see [Limits](#limits)) |
 | GET | `/backend/orders` | Simulated backend; behaviour controlled by the `X-Demo-Backend-Mode` request header |
 | GET | `/health` | `{ status, application, environment }` — checked after each deploy by the delivery workflow |
 
@@ -47,13 +49,13 @@ feature/* ──PR──▶ main ──▶ TEST
               tag vX.Y.Z ──▶ UAT ──approval──▶ PROD ──▶ back-merge into main
 ```
 
-- A pull request builds the application (no MUnit in public CI: MUnit needs the Mule Enterprise
-  runtime and a MuleSoft customer credential, which never goes to a public repository; run it
-  locally). It gets no secret, so a fork's pull request deploys nothing.
+- A pull request builds and runs MUnit on Mule CE (public repositories only). It gets no secret, so a
+  fork's pull request deploys nothing.
 - [`.github/workflows/delivery.yml`](.github/workflows/delivery.yml) calls the reusable workflow; the
   CloudHub 2.0 values of each environment are in [`deployment/`](deployment/).
-- `mule4-circuit-breaker` is built from its released tag (`circuit.breaker.version` in the POM), so no
-  Anypoint account is needed to build this application.
+- `tenavu-circuit-breaker-connector` resolves from Maven Central snapshots
+  (`tenavu-circuit-breaker.version` in the POM); no Anypoint account is needed to build this
+  application.
 
 Version 1.x and the evidence in [`evidence/cloudhub-2/`](evidence/cloudhub-2/) come from the Azure
 DevOps GitFlow pipeline the first article describes, which exercised only `develop` → `test`.
@@ -71,14 +73,11 @@ Anypoint Platform trial and stop when the trial ends.
 
 ## Running locally
 
-1. Package this app:
+Needs Mule 4.10.0 or later and Java 17. From the command line, also Maven 3.9.
+
+1. Package this app (downloads `tenavu-circuit-breaker-connector` from Central snapshots):
    ```bash
-   mvn clean package
-   ```
-   after installing `mule4-circuit-breaker` from its tag, with no Anypoint account:
-   ```bash
-   git clone --branch v2.0.0 https://github.com/brunosouzas/mule4-circuit-breaker.git
-   mvn -f mule4-circuit-breaker/pom.xml -DskipTests install
+   mvn -s ~/.m2/clients/mule-opensource.xml -U clean package
    ```
    This produces `target/mule4-circuit-breaker-demo-app-<version>-mule-application.jar`.
 2. Deploy it to a Mule 4 standalone runtime you already have installed locally: copy that jar into `<MULE_HOME>/apps/` and start (or restart) the runtime — `bin/mule start` (or `bin/mule restart` if it's already running). The app listens on port `8081` by default (`src/main/resources/config/common.yaml`).
@@ -136,18 +135,18 @@ curl -i http://localhost:8081/orders/shipping -H 'X-Demo-Backend-Mode: ok'
 ## Tests
 
 ```bash
-mvn clean test
+mvn -s ~/.m2/clients/mule-opensource.xml -U clean test
 ```
 
 MUnit stubs the single `http:request` call with `munit-tools:mock-when` rather than going through the real backend listener (MUnit doesn't start message sources by default), so it stays fast and deterministic. The `cb.*` system properties in `pom.xml`'s `munit-maven-plugin` configuration give the circuit breaker small, fast values for tests (`windowSize=2`, `resetTimeout=500ms`) instead of the demo-friendly ones in `common.yaml`. The real end-to-end HTTP round trip is what the "Scenarios" section above exercises.
 
 ## Limits
 
-The circuit's state lives in the plugin's own persistent Object Store, which is what lets state survive across CloudHub 2.0 replicas of the same deployment — not relevant to a single local instance, but worth knowing before reading too much into a single-instance demo: see [mule4-circuit-breaker's README](https://github.com/brunosouzas/mule4-circuit-breaker#limits-of-shared-state) for the documented limits of that mechanism (no cross-replica lock, no coordination on a circuit's very first write, added latency).
+The circuit's state lives in the connector's own persistent Object Store, which is what lets state survive across CloudHub 2.0 replicas of the same deployment — not relevant to a single local instance, but worth knowing before reading too much into a single-instance demo: see [tenavu-circuit-breaker's README](https://github.com/tenavu/tenavu-circuit-breaker#limits-of-shared-state) for the documented limits of that mechanism (no cross-replica lock, no coordination on a circuit's very first write, added latency).
 
 Numbers measured against this specific deployment (2 replicas, 0.1 vCore, CloudHub 2.0) — Object
 Store latency and the first-concurrent-write reproducibility question — are in
-[`evidence/cloudhub-2/`](evidence/cloudhub-2/), and folded back into the plugin's own README as part of
+[`evidence/cloudhub-2/`](evidence/cloudhub-2/), and folded back into the connector's own README as part of
 the validation's follow-up.
 
 ## Licence

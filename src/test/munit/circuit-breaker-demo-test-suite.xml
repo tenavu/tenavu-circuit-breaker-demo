@@ -52,8 +52,8 @@
 	</munit:test>
 
 	<munit:test name="test-opens-on-failure-rate"
-		description="Enough always_fail calls in the window open the circuit; the next call is blocked with CIRCUIT-BREAKER:OPEN"
-		expectedErrorType="CIRCUIT-BREAKER:OPEN">
+		description="Enough always_fail calls in the window open the circuit; the next call is blocked with TENAVU-CIRCUIT-BREAKER:OPEN"
+		expectedErrorType="TENAVU-CIRCUIT-BREAKER:OPEN">
 		<munit:behavior>
 			<munit-tools:mock-when doc:name="Mock failing backend" processor="http:request">
 				<munit-tools:then-return>
@@ -186,7 +186,7 @@
 				</munit:set-event>
 				<flow-ref doc:name="Run" name="call-backend-via-circuit-breaker" />
 				<error-handler>
-					<on-error-continue type="CIRCUIT-BREAKER:OPEN">
+					<on-error-continue type="TENAVU-CIRCUIT-BREAKER:OPEN">
 						<set-variable doc:name="Record blocked" variableName="blockedWhileOpen" value="#[true]" />
 					</on-error-continue>
 				</error-handler>
@@ -250,7 +250,7 @@
 				</munit:set-event>
 				<flow-ref doc:name="Run" name="call-backend-via-circuit-breaker" />
 				<error-handler>
-					<on-error-continue type="CIRCUIT-BREAKER:OPEN">
+					<on-error-continue type="TENAVU-CIRCUIT-BREAKER:OPEN">
 						<set-variable doc:name="Record blocked" variableName="checkoutBlocked" value="#[true]" />
 					</on-error-continue>
 				</error-handler>
@@ -321,10 +321,10 @@
 	     its http:listener source, same as MUnit does for any flow (see orders-api's own test-health, which
 	     flow-refs a flow starting with http:listener the same way) - the flow's own processors, and the
 	     app-wide global-error-handler, still run. These two tests are what actually prove the
-	     CIRCUIT-BREAKER:OPEN -> 503 and HTTP:BAD_REQUEST -> 400 mappings in global.xml work, which none of
+	     TENAVU-CIRCUIT-BREAKER:OPEN -> 503 and HTTP:BAD_REQUEST -> 400 mappings in global.xml work, which none of
 	     the tests above (all scoped to the inner sub-flow) exercise. -->
 
-	<munit:test name="test-get-orders-maps-circuit-open-to-503" description="global-error-handler maps CIRCUIT-BREAKER:OPEN to HTTP 503">
+	<munit:test name="test-get-orders-maps-circuit-open-to-503" description="global-error-handler maps TENAVU-CIRCUIT-BREAKER:OPEN to HTTP 503">
 		<munit:behavior>
 			<munit-tools:mock-when doc:name="Mock failing backend" processor="http:request">
 				<munit-tools:then-return>
@@ -373,7 +373,7 @@
 	</munit:test>
 
 	<!-- CloudHub 2.0 validation: get-health (required by the pipeline's post-deployment smoke test) and
-	     get-orders-bypass (the latency baseline, no circuit-breaker:execute at all). -->
+	     get-orders-bypass (the latency baseline, no tenavu-circuit-breaker:execute at all). -->
 
 	<munit:test name="test-get-health" description="/health reports UP with the app name and current mule.env">
 		<munit:execution>
