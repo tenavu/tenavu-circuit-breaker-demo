@@ -3,8 +3,8 @@ name: delivery
 # The delivery of this application (github-reusable-workflows, mulesoft/README.md): a pull request
 # builds it; main deploys to TEST; Criar release opens release/X.Y.Z, which deploys to UAT; Release makes
 # the tag, whose push deploys it to UAT and then, after approval, to PROD; a run on a tag is a rollback.
-# mule4-circuit-breaker is built from its released tag (circuit.breaker.version), so no Anypoint account
-# is needed to build this application.
+# tenavu-circuit-breaker resolves from Maven Central snapshots (tenavu-circuit-breaker.version), so no
+# Anypoint account is needed to build this application.
 on:
   pull_request:
     branches: [main, "release/**"]
@@ -43,8 +43,6 @@ jobs:
       version: ${{ inputs.version || 'none' }}
       pull-requests: ${{ inputs.pull-requests || 'none' }}
       base: ${{ inputs.base || 'latest-tag' }}
-      install-from-source: |
-        brunosouzas/mule4-circuit-breaker circuit.breaker.version
     secrets:
       ANYPOINT_CLIENT_SECRET: ${{ secrets.ANYPOINT_CLIENT_SECRET }}
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

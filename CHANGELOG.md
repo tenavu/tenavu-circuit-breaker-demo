@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Depends on `com.tenavu:tenavu-circuit-breaker-connector` from Maven Central snapshots (was `mule4-circuit-breaker` from a local tag install).
+- XML prefix `tenavu-circuit-breaker`; open error `TENAVU-CIRCUIT-BREAKER:OPEN`.
+- MUnit runs on Mule CE; public build needs no Anypoint or EE credential.
+- Maven repos: `central-snapshots` first; `mulesoft-releases` / `mulesoft-public` with snapshots disabled (avoids CI hangs probing repository.mulesoft.org for SNAPSHOTs).
+
 ## 0.1.0
 
 - Client endpoint (`GET /orders/{circuitKey}`) wraps a call to a simulated backend in `circuit-breaker:execute`.

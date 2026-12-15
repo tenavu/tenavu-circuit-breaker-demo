@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mule xmlns="http://www.mulesoft.org/schema/mule/core"
 	xmlns:http="http://www.mulesoft.org/schema/mule/http"
-	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:tenavu-circuit-breaker="http://tenavu.com/schema/mule/tenavu-circuit-breaker"
 	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 		http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
-		http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+		http://tenavu.com/schema/mule/tenavu-circuit-breaker http://tenavu.com/schema/mule/tenavu-circuit-breaker/current/mule-tenavu-circuit-breaker.xsd">
 
 	<!-- "local" is the default for a standalone runtime. MUnit overrides it to "test" via a system
 	     property (see pom.xml) to pick up small, fast circuit breaker values from config-test.yaml
@@ -29,6 +29,9 @@
 		<http:request-connection host="localhost" port="${http.port}" />
 	</http:request-config>
 
+	<!-- Marker config: tunables live on each execute call. -->
+	<tenavu-circuit-breaker:config name="Tenavu_Circuit_Breaker_Config" doc:name="Tenavu Circuit Breaker"/>
+
 	<configuration doc:name="Configuration" defaultErrorHandler-ref="global-error-handler" />
 
 	<!-- Stamps every response with the identity of the replica that handled it. envVar() reads only
@@ -42,50 +45,29 @@
 	</sub-flow>
 
 	<error-handler name="global-error-handler">
-		<on-error-continue type="CIRCUIT-BREAKER:OPEN" logException="false">
+		<on-error-continue type="TENAVU-CIRCUIT-BREAKER:OPEN" logException="false">
 			<set-variable variableName="httpStatus" value="503" />
-			<ee:transform doc:name="Circuit open body">
-				<ee:message>
-					<ee:set-payload><![CDATA[%dw 2.0
-output application/json
----
-{
-	error: "circuit_open",
-	circuitBreakerKey: vars.circuitKey,
-	description: error.description
-}]]></ee:set-payload>
-				</ee:message>
-			</ee:transform>
+			<set-payload doc:name="Circuit open body" value="#[output application/json --- {
+				error: 'circuit_open',
+				circuitBreakerKey: vars.circuitKey,
+				description: error.description
+			}]" />
 		</on-error-continue>
 		<on-error-continue type="HTTP:BAD_REQUEST" logException="false">
 			<set-variable variableName="httpStatus" value="400" />
-			<ee:transform doc:name="Backend business error body">
-				<ee:message>
-					<ee:set-payload><![CDATA[%dw 2.0
-output application/json
----
-{
-	error: "backend_business_error",
-	circuitBreakerKey: vars.circuitKey,
-	description: error.description
-}]]></ee:set-payload>
-				</ee:message>
-			</ee:transform>
+			<set-payload doc:name="Backend business error body" value="#[output application/json --- {
+				error: 'backend_business_error',
+				circuitBreakerKey: vars.circuitKey,
+				description: error.description
+			}]" />
 		</on-error-continue>
 		<on-error-continue type="HTTP:TIMEOUT, HTTP:CONNECTIVITY, HTTP:INTERNAL_SERVER_ERROR" logException="false">
 			<set-variable variableName="httpStatus" value="502" />
-			<ee:transform doc:name="Backend failure body">
-				<ee:message>
-					<ee:set-payload><![CDATA[%dw 2.0
-output application/json
----
-{
-	error: "backend_failure",
-	circuitBreakerKey: vars.circuitKey,
-	description: error.description
-}]]></ee:set-payload>
-				</ee:message>
-			</ee:transform>
+			<set-payload doc:name="Backend failure body" value="#[output application/json --- {
+				error: 'backend_failure',
+				circuitBreakerKey: vars.circuitKey,
+				description: error.description
+			}]" />
 		</on-error-continue>
 	</error-handler>
 </mule>
