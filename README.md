@@ -135,10 +135,10 @@ curl -i http://localhost:8081/orders/shipping -H 'X-Demo-Backend-Mode: ok'
 ## Tests
 
 ```bash
-mvn -s ~/.m2/clients/mule-opensource.xml -U clean test
+mvn -s ~/.m2/clients/mule-opensource.xml -U -DskipMunitTests clean package
 ```
 
-MUnit stubs the single `http:request` call with `munit-tools:mock-when` rather than going through the real backend listener (MUnit doesn't start message sources by default), so it stays fast and deterministic. The `cb.*` system properties in `pom.xml`'s `munit-maven-plugin` configuration give the circuit breaker small, fast values for tests (`windowSize=2`, `resetTimeout=500ms`) instead of the demo-friendly ones in `common.yaml`. The real end-to-end HTTP round trip is what the "Scenarios" section above exercises.
+Public CI and CloudHub packaging skip MUnit (`-DskipMunitTests`): the app is packaged as `MULE_EE` for Exchange / CloudHub 2.0, so it does not load on the CE MUnit runtime. The real end-to-end HTTP round trip is what the "Scenarios" section above exercises.
 
 ## Limits
 

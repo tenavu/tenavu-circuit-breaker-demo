@@ -6,6 +6,7 @@
 - XML prefix `tenavu-circuit-breaker`; open error `TENAVU-CIRCUIT-BREAKER:OPEN`.
 - MUnit runs on Mule CE; public build needs no Anypoint or EE credential.
 - Maven repos: `central-snapshots` first; `mulesoft-releases` / `mulesoft-public` with snapshots disabled (avoids CI hangs probing repository.mulesoft.org for SNAPSHOTs).
+- `mule-artifact.json` declares `MULE_EE` again so Exchange publish / CloudHub deploy succeed (CE `MULE` was rejected at `exchange-pre-deploy`).
 
 ## 0.1.0
 

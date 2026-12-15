@@ -14,7 +14,7 @@ Tracker: Linear brunosouzas, team SW, label mulesoft
 Approver: brunosouzas
 Article: `50-writing/circuit-breaker-in-mulesoft/`
 
-- Build and test: `mvn -s ~/.m2/clients/mule-opensource.xml -U clean verify` (Maven 3.9, Java 17; public repositories only)
+- Build (CI / CloudHub package): `mvn -s ~/.m2/clients/mule-opensource.xml -U -DskipMunitTests clean verify` (Maven 3.9, Java 17; public repositories only). The packaged app is `MULE_EE` because Exchange / CloudHub 2.0 reject `MULE` (CE); local MUnit on CE therefore does not deploy this artifact.
 - Run locally: package, then a local Mule runtime; curl calls in README.md against localhost:8081
 - Deliver and verify: `.github/workflows/delivery.yml` (the reusable `mulesoft-app.yml` of github-reusable-workflows, pinned by SHA): a merge into `main` deploys TEST; Criar release opens `release/X.Y.Z`, which deploys UAT; Release makes the tag, whose run deploys UAT and then PROD after Bruno's approval; each deploy job checks the application RUNNING the version and `GET /health` 200; then the back-merge pull request into `main`
 
@@ -26,7 +26,7 @@ Article: `50-writing/circuit-breaker-in-mulesoft/`
 - `mule.http.connector.version = 1.11.3` — [pom.xml](pom.xml).
 - `mule.scripting.module.version = 2.1.1` — [pom.xml](pom.xml).
 - `tenavu-circuit-breaker.version = 2.0.2-SNAPSHOT` — [pom.xml](pom.xml).
-- `Declared minimum Mule runtime 4.10.0` — [mule-artifact.json](mule-artifact.json).
+- `Declared minimum Mule runtime 4.10.0`, `requiredProduct` `MULE_EE` (CloudHub / Exchange) — [mule-artifact.json](mule-artifact.json).
 
 These are source declarations, not evidence of installed runtimes. Maven properties may describe build/test dependencies rather than supported runtime minima; unresolved expressions remain inherited until verified.
 
