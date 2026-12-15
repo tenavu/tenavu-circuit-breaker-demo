@@ -2,8 +2,8 @@
 # github-reusable-workflows). The gh- prefix marks the applications this public GitHub Actions delivery owns.
 applicationName: gh-mule4-circuit-breaker-demo-app-prod
 target: Cloudhub-US-East-2
-# 4.10.0: CE + mule-scripting-module need a runtime whose mule-sdk-api includes JAVA_25.
-runtimeVersion: 4.10.0
+# 4.9.17: offered on this org's CloudHub US-East-2 (4.10.0 is not); same as tenavu-tests layers.
+runtimeVersion: 4.9.17
 # One replica outside TEST saves the trial's vCores; TEST runs two, which the shared-state scenarios need.
 replicas: 1
 vCores: 0.1

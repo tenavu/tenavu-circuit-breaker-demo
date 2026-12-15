@@ -58,8 +58,10 @@
 		<deploy.environment>test</deploy.environment>
 		<deploy.applicationName>${project.artifactId}-${deploy.environment}</deploy.applicationName>
 		<deploy.target>Cloudhub-US-East-2</deploy.target>
-		<!-- Align with app.runtime so scripting + CE load cleanly on CloudHub too. -->
-		<deploy.runtimeVersion>4.10.0</deploy.runtimeVersion>
+		<!-- CloudHub US-East-2 on this org: 4.10.0 is not offered ("Runtime Version not
+		     supported for this target"); 4.9.17 matches tenavu-tests layers. Local MUnit stays
+		     on app.runtime 4.10.0 for JAVA_25 / scripting. -->
+		<deploy.runtimeVersion>4.9.17</deploy.runtimeVersion>
 		<deploy.releaseChannel>LTS</deploy.releaseChannel>
 		<deploy.replicas>1</deploy.replicas>
 		<deploy.vCores>0.1</deploy.vCores>

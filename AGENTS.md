@@ -26,7 +26,7 @@ Article: `50-writing/circuit-breaker-in-mulesoft/`
 - `mule.http.connector.version = 1.11.3` — [pom.xml](pom.xml).
 - `mule.scripting.module.version = 2.1.1` — [pom.xml](pom.xml).
 - `tenavu-circuit-breaker.version = 2.0.2-SNAPSHOT` — [pom.xml](pom.xml).
-- `Declared minimum Mule runtime 4.10.0`, `requiredProduct` `MULE` (CE; CloudHub accepts it for this org, as in tenavu-tests) — [mule-artifact.json](mule-artifact.json).
+- `Declared minimum Mule runtime 4.9.0`, `requiredProduct` `MULE` (CE) — [mule-artifact.json](mule-artifact.json). CloudHub deploy uses `4.9.17` ([deployment/*.yaml](deployment/)); local MUnit uses `app.runtime` `4.10.0`.
 
 These are source declarations, not evidence of installed runtimes. Maven properties may describe build/test dependencies rather than supported runtime minima; unresolved expressions remain inherited until verified.
 
