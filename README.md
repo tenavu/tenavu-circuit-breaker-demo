@@ -138,7 +138,7 @@ curl -i http://localhost:8081/orders/shipping -H 'X-Demo-Backend-Mode: ok'
 mvn -s ~/.m2/clients/mule-opensource.xml -U -DskipMunitTests clean package
 ```
 
-Public CI and CloudHub packaging skip MUnit (`-DskipMunitTests`): the app is packaged as `MULE_EE` for Exchange / CloudHub 2.0, so it does not load on the CE MUnit runtime. The real end-to-end HTTP round trip is what the "Scenarios" section above exercises.
+Public CI skips MUnit (`-DskipMunitTests`) so the build stays on public repositories only; MUnit runs locally on CE. The real end-to-end HTTP round trip is what the "Scenarios" section above exercises.
 
 ## Limits
 
