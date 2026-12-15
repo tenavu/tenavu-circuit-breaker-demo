@@ -1,5 +1,5 @@
 {
   "minMuleVersion": "4.10.0",
   "javaSpecificationVersions": ["17"],
-  "requiredProduct": "MULE_EE"
+  "requiredProduct": "MULE"
 }

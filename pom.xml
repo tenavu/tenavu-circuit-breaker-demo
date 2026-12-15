@@ -217,6 +217,15 @@
 				<enabled>true</enabled>
 			</snapshots>
 		</repository>
+		<!-- Needed by exchange-mule-maven-plugin (exchange-pre-deploy) with the anypoint-exchange-v3
+		     server credential. tenavu-tests CloudHub layers keep the same id; #17 dropped it when
+		     adding central-snapshots and TEST publish failed with "Artifact could not be found". -->
+		<repository>
+			<id>anypoint-exchange-v3</id>
+			<name>Anypoint Exchange</name>
+			<url>https://maven.anypoint.mulesoft.com/api/v3/maven</url>
+			<layout>default</layout>
+		</repository>
 		<!-- snapshots=false so release repos are not probed for SNAPSHOT metadata. -->
 		<repository>
 			<id>mulesoft-releases</id>
